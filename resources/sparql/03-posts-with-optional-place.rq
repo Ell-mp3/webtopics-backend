@@ -1,0 +1,9 @@
+# Alle posts, met de plaats als er een is
+SELECT ?headline ?date ?place
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:headline ?headline ;
+        schema:datePublished ?date .
+  OPTIONAL { ?post schema:contentLocation/schema:name ?place }
+}
+ORDER BY DESC(?date)

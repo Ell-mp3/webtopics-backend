@@ -1,0 +1,8 @@
+# Aantal posts per categorie
+SELECT ?category (COUNT(?post) AS ?posts)
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:about/skos:prefLabel ?category .
+}
+GROUP BY ?category
+ORDER BY DESC(?posts)

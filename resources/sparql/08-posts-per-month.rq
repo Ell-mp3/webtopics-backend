@@ -1,0 +1,9 @@
+# Aantal posts per maand
+SELECT ?month (COUNT(?post) AS ?posts)
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:datePublished ?date .
+  BIND (SUBSTR(STR(?date), 1, 7) AS ?month)
+}
+GROUP BY ?month
+ORDER BY ?month

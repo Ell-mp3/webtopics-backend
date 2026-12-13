@@ -1,0 +1,8 @@
+# Posts gekoppeld aan een Wikidata-entiteit (via hun plaats)
+SELECT ?headline ?wikidata
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:headline ?headline ;
+        schema:contentLocation/owl:sameAs ?wikidata .
+}
+ORDER BY ?wikidata

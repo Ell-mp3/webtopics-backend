@@ -1,0 +1,9 @@
+# Alle categorieën met hun aantal posts, ook als dat 0 is
+SELECT ?category (COUNT(?post) AS ?posts)
+WHERE {
+  ?concept a skos:Concept ;
+           skos:prefLabel ?category .
+  OPTIONAL { ?post schema:about ?concept }
+}
+GROUP BY ?category
+ORDER BY DESC(?posts)

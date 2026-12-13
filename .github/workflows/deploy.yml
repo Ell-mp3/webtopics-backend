@@ -1,0 +1,112 @@
+name: Deploy web-topics backend
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: web-topics-backend-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_VERSION: '8.5'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v5
+
+      - name: PHP installeren
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, xml, dom, simplexml, libxml, curl, zip, bcmath, intl, openssl, sqlite3, pdo_sqlite
+          coverage: none
+
+      - name: Dependencies installeren
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Testen
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+  deploy:
+    if: github.ref == 'refs/heads/staging'
+    needs: test
+    runs-on: ubuntu-latest
+
+    env:
+      DEPLOY_PATH: /var/www/emma-backend/web-topics
+      SERVER_IP: ${{ secrets.SERVER_IP }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v5
+
+      - name: Secrets controleren
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          missing=0
+          for name in SERVER_IP SSH_USER SSH_PRIVATE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name ontbreekt of is leeg"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: SSH-sleutel instellen
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keyscan -T 15 -H "$SERVER_IP" >> ~/.ssh/known_hosts 2>/dev/null \
+             || ! grep -q . ~/.ssh/known_hosts; then
+            echo "::error::Kan geen SSH-verbinding maken met de server (poort 22)"
+            exit 1
+          fi
+
+      - name: Bestanden uploaden
+        run: |
+          # Wat alleen op de server bestaat, blijft staan:
+          # .env, vendor/, storage/ (logs, sleutels, sessies), cache, een SQLite-database
+          # en de verkleinde afbeeldingen (public/media/posts/_optimized)
+          rsync -avz --delete --mkpath \
+            --exclude /.env --exclude /vendor/ --exclude /node_modules/ \
+            --exclude /storage/ --exclude /bootstrap/cache/ \
+            --exclude /database/database.sqlite --exclude /.git/ --exclude /.github/ \
+            --exclude /public/media/posts/_optimized/ \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            ./ "$SSH_USER@$SERVER_IP:$DEPLOY_PATH/"
+
+      - name: Laravel bijwerken op de server
+        run: |
+          ssh -i ~/.ssh/deploy_key "$SSH_USER@$SERVER_IP" bash -se <<EOS
+          set -e
+          cd "$DEPLOY_PATH"
+          if [ ! -f .env ]; then
+            echo "Er staat nog geen .env in $DEPLOY_PATH. Maak die eerst aan op de server."
+            exit 1
+          fi
+          mkdir -p storage/app/public storage/app/private storage/framework/cache/data \
+                   storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+          php artisan migrate --force
+          php artisan optimize
+          [ -f storage/app/private/activitypub/private.pem ] || php artisan ap:keys
+          php artisan queue:restart
+          # Categorieën, plaatsen, feeds en daarna de posts uit content/posts/*.md
+          # (verkleint ook de afbeeldingen; faalt de deploy bij een fout in een postbestand)
+          php artisan db:seed --force
+          php artisan sparql:load || echo "Fuseki niet bereikbaar, sparql:load overgeslagen"
+          sudo -n systemctl reload php\$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')-fpm \
+            || echo "PHP-FPM niet herladen (geen sudo zonder wachtwoord)"
+          EOS

@@ -1,0 +1,10 @@
+# Plaatsen ten noorden van Brussel, van noord naar zuid
+SELECT ?name ?lat ?long
+WHERE {
+  ?place a schema:Place ;
+         schema:name ?name ;
+         geo:lat ?lat ;
+         geo:long ?long .
+  FILTER (?lat > 50.85)
+}
+ORDER BY DESC(?lat)

@@ -1,0 +1,9 @@
+# Plaatsen waar ik minstens 2 keer over blogde
+SELECT ?place (COUNT(?post) AS ?posts)
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:contentLocation/schema:name ?place .
+}
+GROUP BY ?place
+HAVING (COUNT(?post) >= 2)
+ORDER BY DESC(?posts) ?place

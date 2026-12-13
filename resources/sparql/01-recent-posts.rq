@@ -1,0 +1,9 @@
+# De 10 nieuwste posts
+SELECT ?post ?headline ?date
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:headline ?headline ;
+        schema:datePublished ?date .
+}
+ORDER BY DESC(?date)
+LIMIT 10

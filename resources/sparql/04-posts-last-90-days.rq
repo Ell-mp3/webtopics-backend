@@ -1,0 +1,9 @@
+# Posts van de laatste 90 dagen
+SELECT ?headline ?date
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:headline ?headline ;
+        schema:datePublished ?date .
+  FILTER (?date >= NOW() - "P90D"^^xsd:dayTimeDuration)
+}
+ORDER BY DESC(?date)

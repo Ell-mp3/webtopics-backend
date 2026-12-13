@@ -1,0 +1,9 @@
+# Posts zonder locatie
+SELECT ?headline ?date
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:headline ?headline ;
+        schema:datePublished ?date .
+  FILTER NOT EXISTS { ?post schema:contentLocation ?place }
+}
+ORDER BY DESC(?date)

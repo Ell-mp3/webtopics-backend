@@ -1,0 +1,10 @@
+# Alle plaatsen met coördinaten (voor de kaart)
+SELECT ?place ?name ?lat ?long ?wikidata
+WHERE {
+  ?place a schema:Place ;
+         schema:name ?name ;
+         geo:lat ?lat ;
+         geo:long ?long .
+  OPTIONAL { ?place owl:sameAs ?wikidata }
+}
+ORDER BY ?name

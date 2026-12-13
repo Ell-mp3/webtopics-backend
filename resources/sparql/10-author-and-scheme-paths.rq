@@ -1,0 +1,10 @@
+# Per post: auteur via de blog, en het categorieschema
+SELECT ?headline ?author ?scheme
+WHERE {
+  ?post a schema:BlogPosting ;
+        schema:headline ?headline ;
+        schema:isPartOf/schema:author/foaf:name ?author ;
+        schema:about/skos:inScheme/skos:prefLabel ?scheme .
+}
+ORDER BY ?headline
+LIMIT 10

@@ -1,0 +1,27 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Place;
+use Illuminate\Database\Seeder;
+
+class PlaceSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $places = [
+            ['name' => 'Gent', 'lat' => 51.054342, 'lng' => 3.717424, 'wikidata_id' => 'Q1296'],
+            ['name' => 'Odisee Campus Gent', 'lat' => 51.060900, 'lng' => 3.708400, 'wikidata_id' => 'Q15943365'],
+            ['name' => 'Lochristi', 'lat' => 51.09644, 'lng' => 3.83194, 'wikidata_id' => 'Q735827'],
+            ['name' => 'Kerstmarkt', 'lat' => 51.054217, 'lng' => 3.721992, 'wikidata_id' => 'Q1829869'],
+            ['name' => 'Park van Beervelde', 'lat' => 51.050362, 'lng' => 3.523775, 'wikidata_id' => 'Q3364119'],
+            ['name' => 'Eindhoven', 'lat' => 51.368985, 'lng' => 5.475412, 'wikidata_id' => 'Q9832'],
+            ['name' => 'Laarne', 'lat' => 51.029166, 'lng' => 3.851985, 'wikidata_id' => 'Q730696'],
+            ['name' => 'Honda Moto Gent', 'lat' => 51.013004, 'lng' => 3.751654, 'wikidata_id' => 'Q730696'],
+            ['name' => 'Oosterzele', 'lat' => 50.5646, 'lng' => 3.4814, 'wikidata_id' => 'Q842477'],
+        ];
+        foreach ($places as $place) {
+            Place::updateOrCreate(['name' => $place['name']], $place);
+        }
+    }
+}
