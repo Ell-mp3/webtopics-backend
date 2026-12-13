@@ -19,6 +19,9 @@ class PlaceSeeder extends Seeder
             ['name' => 'Laarne', 'lat' => 51.029166, 'lng' => 3.851985, 'wikidata_id' => 'Q730696'],
             ['name' => 'Honda Moto Gent', 'lat' => 51.013004, 'lng' => 3.751654, 'wikidata_id' => 'Q730696'],
             ['name' => 'Oosterzele', 'lat' => 50.5646, 'lng' => 3.4814, 'wikidata_id' => 'Q842477'],
+            ['name' => 'Wachtebeke', 'lat' => 51.17, 'lng' => 3.8594, 'wikidata_id' => 'Q696349'],
+            ['name' => 'Five Gloves', 'lat' => 43.949317, 'lng' => 4.805528, 'wikidata_id' => 'Q6397'],
+
         ];
         foreach ($places as $place) {
             Place::updateOrCreate(['name' => $place['name']], $place);
