@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Exceptions\InvalidSignature;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class HttpSignature
@@ -112,18 +111,6 @@ class HttpSignature
             $key = RemoteActors::publicKey($params['keyId'], fresh: true);
 
             if (! self::matchesAny($strings, $signature, $key['pem'])) {
-                // TEMPORARY DEBUG: remove once ActivityPub follows work on the server.
-                Log::warning('HTTP signature mismatch', [
-                    'keyId' => $params['keyId'],
-                    'key_owner' => $key['owner'] ?? null,
-                    'signed_headers' => $params['headers'],
-                    'method' => $request->method(),
-                    'request_uri' => $request->getRequestUri(),
-                    'host_header' => $request->header('host'),
-                    'app_url' => config('app.url'),
-                    'candidates' => $strings,
-                ]);
-
                 throw new InvalidSignature('Signature does not match.');
             }
         }
