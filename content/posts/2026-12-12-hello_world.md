@@ -1,7 +1,7 @@
 ---
 title: Hello world
 category: it
-place: Odisee Campus Gent
+place: Spain
 summary: About starting a blog.
 published_at: "2026-12-12 12:00"
 image: a-view.jpg
@@ -14,4 +14,4 @@ they are?
 
 great.
 
-Well y'know, I've got alot to say, so i hope you enjoy ;3
+Well y'know, I've got alot to say, so I hope you enjoy ;3

@@ -17,10 +17,12 @@ class PlaceSeeder extends Seeder
             ['name' => 'Park van Beervelde', 'lat' => 51.050362, 'lng' => 3.523775, 'wikidata_id' => 'Q3364119'],
             ['name' => 'Eindhoven', 'lat' => 51.368985, 'lng' => 5.475412, 'wikidata_id' => 'Q9832'],
             ['name' => 'Laarne', 'lat' => 51.029166, 'lng' => 3.851985, 'wikidata_id' => 'Q730696'],
-            ['name' => 'Honda Moto Gent', 'lat' => 51.013004, 'lng' => 3.751654, 'wikidata_id' => null],
+            ['name' => 'Honda Moto Gent', 'lat' => 51.013004, 'lng' => 3.751654, 'wikidata_id' => 'Q187755'],
             ['name' => 'Oosterzele', 'lat' => 50.95261, 'lng' => 3.79826, 'wikidata_id' => 'Q842477'],
             ['name' => 'Wachtebeke', 'lat' => 51.17, 'lng' => 3.8594, 'wikidata_id' => 'Q696349'],
             ['name' => 'Five Gloves', 'lat' => 43.949317, 'lng' => 4.805528, 'wikidata_id' => 'Q6397'],
+            ['name' => 'Spain', 'lat' => 40.00, 'lng' => -4.00, 'wikidata_id' => 'Q29'],
+            ['name' => 'Dampoort', 'lat' => 51.05561, 'lng' => 3.74075, 'wikidata_id' => 'Q3096519'],
         ];
 
         foreach ($places as $place) {
