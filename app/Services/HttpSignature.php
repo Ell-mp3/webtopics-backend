@@ -103,34 +103,99 @@ class HttpSignature
             }
         }
 
-        $signed = [];
-        foreach ($names as $name) {
-            if ($name === '(request-target)') {
-                $signed[$name] = strtolower($request->method()).' '.$request->getRequestUri();
-
-                continue;
-            }
-
-            $value = $request->header($name);
-            if ($value === null) {
-                throw new InvalidSignature("Signed header {$name} is missing.");
-            }
-            $signed[$name] = $value;
-        }
-
-        $string = self::signingString($signed);
+        $strings = self::candidateSigningStrings($request, $names);
         $signature = base64_decode($params['signature'], true) ?: '';
 
         $key = RemoteActors::publicKey($params['keyId']);
-        if (openssl_verify($string, $signature, $key['pem'], OPENSSL_ALGO_SHA256) !== 1) {
+        if (! self::matchesAny($strings, $signature, $key['pem'])) {
             $key = RemoteActors::publicKey($params['keyId'], fresh: true);
 
-            if (openssl_verify($string, $signature, $key['pem'], OPENSSL_ALGO_SHA256) !== 1) {
+            if (! self::matchesAny($strings, $signature, $key['pem'])) {
                 throw new InvalidSignature('Signature does not match.');
             }
         }
 
         return $key['owner'];
+    }
+
+    /**
+     * Behind nginx, Laravel sees "/ap/inbox" (and possibly an internal Host),
+     * while the sender signed the public URL ("/backend/webtopics/ap/inbox").
+     * So we build the signing string both ways: as Laravel sees the request,
+     * and with the public path and host taken from APP_URL.
+     *
+     * @throws InvalidSignature
+     */
+    private static function candidateSigningStrings(Request $request, array $names): array
+    {
+        $method = strtolower($request->method());
+        $uri = $request->getRequestUri();
+
+        $targets = array_unique([$uri, self::publicPath($uri)]);
+        $hosts = array_values(array_unique(array_filter([$request->header('host'), self::publicHost()])));
+
+        $strings = [];
+        foreach ($targets as $target) {
+            foreach ($hosts ?: [null] as $host) {
+                $signed = [];
+                foreach ($names as $name) {
+                    if ($name === '(request-target)') {
+                        $signed[$name] = $method.' '.$target;
+
+                        continue;
+                    }
+
+                    if ($name === 'host' && $host !== null) {
+                        $signed[$name] = $host;
+
+                        continue;
+                    }
+
+                    $value = $request->header($name);
+                    if ($value === null) {
+                        throw new InvalidSignature("Signed header {$name} is missing.");
+                    }
+                    $signed[$name] = $value;
+                }
+
+                $strings[] = self::signingString($signed);
+            }
+        }
+
+        return array_values(array_unique($strings));
+    }
+
+    private static function publicPath(string $uri): string
+    {
+        $prefix = rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/');
+
+        if ($prefix === '' || str_starts_with($uri, $prefix.'/')) {
+            return $uri;
+        }
+
+        return $prefix.$uri;
+    }
+
+    private static function publicHost(): ?string
+    {
+        $parts = parse_url((string) config('app.url'));
+
+        if (empty($parts['host'])) {
+            return null;
+        }
+
+        return $parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
+    }
+
+    private static function matchesAny(array $strings, string $signature, string $pem): bool
+    {
+        foreach ($strings as $string) {
+            if (openssl_verify($string, $signature, $pem, OPENSSL_ALGO_SHA256) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function signingString(array $headers): string
