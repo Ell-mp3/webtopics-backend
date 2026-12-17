@@ -21,10 +21,20 @@ class PlaceSeeder extends Seeder
             ['name' => 'Oosterzele', 'lat' => 50.95261, 'lng' => 3.79826, 'wikidata_id' => 'Q842477'],
             ['name' => 'Wachtebeke', 'lat' => 51.17, 'lng' => 3.8594, 'wikidata_id' => 'Q696349'],
             ['name' => 'Five Gloves', 'lat' => 43.949317, 'lng' => 4.805528, 'wikidata_id' => 'Q6397'],
-
         ];
+
         foreach ($places as $place) {
             Place::updateOrCreate(['name' => $place['name']], $place);
+        }
+
+        // Remove places that are no longer in this list, but never one that
+        // a post still points to (that would break the post or the deploy).
+        $removed = Place::whereNotIn('name', array_column($places, 'name'))
+            ->whereDoesntHave('posts')
+            ->delete();
+
+        if ($removed > 0) {
+            $this->command?->info("Removed {$removed} place(s) that are no longer in the seeder.");
         }
     }
 }
