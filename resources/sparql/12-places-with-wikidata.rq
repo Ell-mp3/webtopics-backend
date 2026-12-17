@@ -5,16 +5,17 @@ WHERE {
          schema:name ?name ;
          owl:sameAs ?wikidata .
 
-  # One SERVICE per place, with ?wikidata already filled in by Fuseki.
-  # No OPTIONAL inside the SERVICE: that makes Jena send the pattern without
-  # the binding, and Wikidata then searches all entities (timeout).
-  OPTIONAL {
-    SERVICE <https://query.wikidata.org/sparql> {
-      ?wikidata wdt:P17 ?countryItem ;
-                wdt:P1082 ?pop .
-      ?countryItem rdfs:label ?country .
-      FILTER (LANG(?country) = "nl")
-    }
+  # SERVICE as a plain join (not inside OPTIONAL): Jena then substitutes
+  # ?wikidata per place and sends Wikidata one small query per QID.
+  # Wrapping the SERVICE in OPTIONAL can make Jena send the pattern
+  # without the binding, so Wikidata searches all entities (timeout).
+  SERVICE <https://query.wikidata.org/sparql> {
+    ?wikidata wdt:P17 ?countryItem .
+    ?countryItem rdfs:label ?country .
+    FILTER (LANG(?country) = "nl")
+
+    # Safe here: ?wikidata is already a concrete QID when this is sent.
+    OPTIONAL { ?wikidata wdt:P1082 ?pop }
   }
 }
 GROUP BY ?name ?wikidata ?country
