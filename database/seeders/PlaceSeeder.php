@@ -23,6 +23,7 @@ class PlaceSeeder extends Seeder
             ['name' => 'Five Gloves', 'lat' => 43.949317, 'lng' => 4.805528, 'wikidata_id' => 'Q6397'],
             ['name' => 'Spain', 'lat' => 40.00, 'lng' => -4.00, 'wikidata_id' => 'Q29'],
             ['name' => 'Dampoort', 'lat' => 51.05561, 'lng' => 3.74075, 'wikidata_id' => 'Q3096519'],
+            ['name' => 'Wintercircus', 'lat' => 51.04837, 'lng' => 3.72785, 'wikidata_id' => 'Q2044286'],
         ];
 
         foreach ($places as $place) {
